@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="8" fill="#030605"/>
+  <path d="M9 9h46v46H9z" fill="none" stroke="#00ff88" stroke-opacity=".85"/>
+  <text x="13" y="41" fill="#00ff88" font-family="monospace" font-size="26" font-weight="700" letter-spacing="-4">K</text>
+  <text x="35" y="44" fill="#f5f7f5" font-family="monospace" font-size="17" font-weight="700" letter-spacing="-2">G</text>
+</svg>

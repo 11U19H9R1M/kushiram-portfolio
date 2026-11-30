@@ -1,0 +1,29 @@
+.reveal { opacity: 1; transform: none; }
+.reveal-enabled .reveal:not(.is-visible) { opacity: 0; transform: translateY(18px); }
+.reveal-enabled .reveal { transition: opacity .58s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms),transform .58s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms); }
+.reveal-enabled .reveal.is-visible { opacity: 1; transform: translateY(0); }
+.hero-copy > * { animation: hero-enter .72s cubic-bezier(.18,.7,.25,1) both; }
+.hero-copy > :nth-child(1) { animation-delay: 35ms; }
+.hero-copy > :nth-child(2) { animation-delay: 100ms; }
+.hero-copy > :nth-child(3) { animation-delay: 160ms; }
+.hero-copy > :nth-child(4) { animation-delay: 220ms; }
+.hero-copy > :nth-child(5) { animation-delay: 280ms; }
+.hero-copy > :nth-child(6) { animation-delay: 340ms; }
+.hero-copy > :nth-child(7) { animation-delay: 400ms; }
+.workstation-wrap { animation: scene-enter .9s .15s cubic-bezier(.18,.7,.25,1) both; }
+.status-hud { animation: hud-float 7s ease-in-out infinite; }
+.figure-sun { animation: status-pulse 5s ease-in-out infinite; }
+@keyframes hero-enter { from { opacity: 0; transform: translateY(19px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes scene-enter { from { opacity: 0; transform: translateY(19px) scale(.986); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes cursor-blink { 50% { opacity: 0; } }
+@keyframes status-pulse { 0%,100% { opacity: 1; box-shadow: 0 0 7px rgba(0,255,136,.5); } 50% { opacity: .58; box-shadow: 0 0 14px rgba(0,255,136,.9); } }
+@keyframes radar-pulse { 0% { transform: scale(.65); opacity: 1; } 100% { transform: scale(1.75); opacity: 0; } }
+@keyframes radar-rotate { to { transform: translate(-50%,-50%) rotate(360deg); } }
+@keyframes equalize { to { transform: scaleY(.45); opacity: .63; } }
+@keyframes terminal-line-in { to { opacity: 1; } }
+@keyframes hud-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes rotate-slow { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-enabled .reveal:not(.is-visible) { opacity: 1; transform: none; }
+  .hero-copy > *, .workstation-wrap, .status-hud, .figure-sun, .pulse-dot, .status-hud > span i, .terminal-caret, .hero-command b, .map-ring, .radar-sweep, .screen-bars i { animation: none !important; }
+}

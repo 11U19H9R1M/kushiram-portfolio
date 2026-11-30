@@ -1,0 +1,1 @@
+Artwork in the hero and project cards is drawn with CSS and JSX, so the portfolio does not depend on stock images. Add an approved portrait or project screenshots here if you want to replace the coded illustrations.
