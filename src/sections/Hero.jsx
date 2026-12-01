@@ -107,7 +107,7 @@ export function Hero() {
           <a className="resume-link" href={profile.resumeUrl} download><ArrowDown size={13} aria-hidden="true" /> ACCESS RESUME <span>PDF / DOWNLOAD</span></a>
           <div className="hero-capabilities"><span><Braces aria-hidden="true" /> Full-Stack Dev</span><span><Cpu aria-hidden="true" /> AI Engineering</span><span><Check aria-hidden="true" /> Problem Solving</span></div>
         </div>
-        <div className="workstation-wrap" aria-label="Animated three-dimensional developer workstation" role="img">
+        <div className="workstation-wrap">
           <div className="workstation-grid" aria-hidden="true" />
           <WorkstationErrorBoundary>
             <Suspense fallback={<div className="workstation-fallback-loader"><span className="pulse-dot" /> RENDERING 3D WORKSTATION…</div>}>

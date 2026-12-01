@@ -20,7 +20,16 @@ function TimeVaultVisual() {
 
 const visuals = { candihire: CandiHireVisual, healthsync: HealthSyncVisual, 'voice-pdf': VoicePdfVisual, rescue: RescueVisual, timevault: TimeVaultVisual }
 
-export function ProjectVisual({ type, name }) {
+export function ProjectVisual({ type, name, screenshot }) {
   const Visual = visuals[type] ?? CandiHireVisual
-  return <div className={`project-visual visual-${type}`} role="img" aria-label={`Stylized interface visualization for ${name}; this is an illustration, not a screenshot`}><Visual /><span className="visual-caption">UI VISUALIZATION</span></div>
+  return (
+    <div
+      className={`project-visual visual-${type}${screenshot ? ' has-screenshot' : ''}`}
+      role="img"
+      aria-label={`${screenshot ? 'Screenshot preview' : 'Interface illustration'} for ${name}`}
+    >
+      {screenshot ? <img className="project-screenshot" src={screenshot} alt="" loading="lazy" decoding="async" /> : <Visual />}
+      <span className="visual-caption">{screenshot ? 'SUPPLIED SCREENSHOT' : 'INTERFACE CONCEPT'}</span>
+    </div>
+  )
 }

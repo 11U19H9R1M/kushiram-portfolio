@@ -11,6 +11,7 @@
 .hero-copy > :nth-child(6) { animation-delay: 340ms; }
 .hero-copy > :nth-child(7) { animation-delay: 400ms; }
 .workstation-wrap { animation: scene-enter .9s .15s cubic-bezier(.18,.7,.25,1) both; }
+.workstation-wrap::after { animation: workstation-frame-glow 7s ease-in-out infinite; }
 .status-hud { animation: hud-float 7s ease-in-out infinite; }
 .figure-sun { animation: status-pulse 5s ease-in-out infinite; }
 @keyframes hero-enter { from { opacity: 0; transform: translateY(19px); } to { opacity: 1; transform: translateY(0); } }
@@ -22,8 +23,10 @@
 @keyframes equalize { to { transform: scaleY(.45); opacity: .63; } }
 @keyframes terminal-line-in { to { opacity: 1; } }
 @keyframes hud-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes diagnostic-grid-drift { to { background-position: 0 48px,48px 0; } }
+@keyframes workstation-frame-glow { 0%,100% { opacity: .62; box-shadow: inset 0 0 28px rgba(0,255,136,.025); } 50% { opacity: 1; box-shadow: inset 0 0 44px rgba(0,255,136,.07); } }
 @keyframes rotate-slow { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .reveal-enabled .reveal:not(.is-visible) { opacity: 1; transform: none; }
-  .hero-copy > *, .workstation-wrap, .status-hud, .figure-sun, .pulse-dot, .status-hud > span i, .terminal-caret, .hero-command b, .map-ring, .radar-sweep, .screen-bars i { animation: none !important; }
+  .hero-copy > *, .workstation-wrap, .workstation-wrap::after, .workstation-grid, .status-hud, .figure-sun, .pulse-dot, .status-hud > span i, .terminal-caret, .hero-command b, .map-ring, .radar-sweep, .screen-bars i { animation: none !important; }
 }

@@ -11,7 +11,9 @@ import { AchievementsPage } from './pages/AchievementsPage.jsx'
 import { ActivityPage } from './pages/ActivityPage.jsx'
 import { ContactPage } from './pages/ContactPage.jsx'
 import { ExperiencePage } from './pages/ExperiencePage.jsx'
+import { GitHubPage } from './pages/GitHubPage.jsx'
 import { HomePage } from './pages/HomePage.jsx'
+import { LinkedInPage } from './pages/LinkedInPage.jsx'
 import { NotFoundPage } from './pages/NotFoundPage.jsx'
 import { ProjectsPage } from './pages/ProjectsPage.jsx'
 import { ProjectDetailPage } from './pages/ProjectDetailPage.jsx'
@@ -30,6 +32,8 @@ const pageMeta = {
   '/activity': ['Activity — Kushiram Gadde', 'Portfolio activity snapshot. Live GitHub and LeetCode metrics are shown only when connected.'],
   '/resume': ['Resume — Kushiram Gadde', 'Preview and download Kushiram Gadde’s resume PDF.'],
   '/contact': ['Contact — Kushiram Gadde', 'Get in touch with Kushiram Gadde about software projects and opportunities.'],
+  '/github': ['GitHub — Kushiram Gadde', 'Browse a live snapshot of Kushiram Gadde’s public GitHub profile and repositories.'],
+  '/linkedin': ['LinkedIn — Kushiram Gadde', 'Professional profile snapshot and direct LinkedIn connection for Kushiram Gadde.'],
 }
 
 function RouteEffects() {
@@ -131,6 +135,8 @@ function RouteContent() {
             <Route path="/activity" element={<ActivityPage />} />
             <Route path="/resume" element={<ResumePage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/github" element={<GitHubPage />} />
+            <Route path="/linkedin" element={<LinkedInPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </div>

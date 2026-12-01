@@ -104,6 +104,7 @@ function staticFallback() {
 export default function Workstation3D() {
   const mountRef = useRef(null)
   const [unsupported, setUnsupported] = useState(false)
+  const [greetingVisible, setGreetingVisible] = useState(false)
 
   useEffect(() => {
     const mount = mountRef.current
@@ -137,9 +138,10 @@ export default function Workstation3D() {
       dark: new THREE.MeshStandardMaterial({ color: '#07100b', roughness: .72, metalness: .22 }),
       desk: new THREE.MeshStandardMaterial({ color: '#101b14', roughness: .48, metalness: .32 }),
       edge: new THREE.MeshStandardMaterial({ color: '#173423', roughness: .45, metalness: .38, emissive: '#06160b' }),
-      hoodie: new THREE.MeshStandardMaterial({ color: '#142019', emissive: '#07120a', emissiveIntensity: .48, roughness: .9 }),
-      hoodEdge: new THREE.MeshStandardMaterial({ color: '#293d30', roughness: .66, metalness: .1 }),
-      arm: new THREE.MeshStandardMaterial({ color: '#172219', roughness: .88 }),
+      hoodie: new THREE.MeshStandardMaterial({ color: '#1b2b21', emissive: '#0a170d', emissiveIntensity: .72, roughness: .9 }),
+      hoodEdge: new THREE.MeshStandardMaterial({ color: '#334a39', roughness: .66, metalness: .1 }),
+      arm: new THREE.MeshStandardMaterial({ color: '#1f2d23', roughness: .88 }),
+      face: new THREE.MeshStandardMaterial({ color: '#91a798', emissive: '#0b2618', emissiveIntensity: .52, roughness: .8 }),
       chair: new THREE.MeshStandardMaterial({ color: '#101813', roughness: .66, metalness: .28 }),
       key: new THREE.MeshStandardMaterial({ color: '#27372c', roughness: .54, metalness: .18, emissive: '#07120b' }),
       green: new THREE.MeshStandardMaterial({ color: '#2aff79', emissive: '#08cf4c', emissiveIntensity: 1.9, roughness: .28 }),
@@ -155,6 +157,9 @@ export default function Workstation3D() {
     const rimLight = new THREE.PointLight('#8bffb4', 3.1, 9, 1.5)
     rimLight.position.set(2.2, 3.8, 3.8)
     scene.add(rimLight)
+    const subjectFill = new THREE.PointLight('#c7ffda', 2.8, 8, 1.5)
+    subjectFill.position.set(0, 3.3, 4.8)
+    scene.add(subjectFill)
     const greenLight = new THREE.PointLight('#00ff6e', 3.2, 12, 1.6)
     greenLight.position.set(-3.7, 2.8, -.5)
     scene.add(greenLight)
@@ -232,23 +237,40 @@ export default function Workstation3D() {
       wheel.rotation.y = -angle
     }
 
-    const torso = cylinder(scene, materials.hoodie, .42, .64, 1.18, [0, 1.12, 1.39], 14)
+    // Keep the avatar in a pivoted group so its scroll turn happens in place.
+    const character = new THREE.Group()
+    character.position.z = 1.4
+    scene.add(character)
+
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(.42, .64, 1.18, 14), materials.hoodie)
+    torso.position.set(0, 1.12, -.01)
     torso.rotation.x = -.1
+    character.add(torso)
     const hoodieSeam = new THREE.Mesh(new THREE.TorusGeometry(.43, .018, 6, 28), materials.hoodEdge)
-    hoodieSeam.position.set(0, 1.7, 1.34)
+    hoodieSeam.position.set(0, 1.7, -.06)
     hoodieSeam.rotation.x = Math.PI / 2
-    scene.add(hoodieSeam)
+    character.add(hoodieSeam)
     const hood = new THREE.Mesh(new THREE.SphereGeometry(.43, 20, 14), materials.hoodie)
     hood.scale.set(1.02, 1.18, .78)
-    hood.position.set(0, 2.1, 1.55)
-    scene.add(hood)
+    hood.position.set(0, 2.1, .15)
+    character.add(hood)
     const head = new THREE.Mesh(new THREE.SphereGeometry(.29, 18, 14), materials.hoodEdge)
     head.scale.set(1, 1.08, .9)
-    head.position.set(0, 2.15, 1.22)
-    scene.add(head)
+    head.position.set(0, 2.15, -.18)
+    character.add(head)
+    const face = new THREE.Mesh(new THREE.SphereGeometry(.18, 16, 12), materials.face)
+    face.scale.set(.88, 1.03, .3)
+    face.position.set(0, 2.15, -.42)
+    character.add(face)
+    for (const x of [-.075, .075]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.025, 9, 7), materials.green)
+      eye.scale.set(1, .7, .45)
+      eye.position.set(x, 2.2, -.475)
+      character.add(eye)
+    }
     const hoodTrim = new THREE.Mesh(new THREE.TorusGeometry(.30, .018, 6, 36), materials.green)
-    hoodTrim.position.set(0, 2.15, .99)
-    scene.add(hoodTrim)
+    hoodTrim.position.set(0, 2.15, -.41)
+    character.add(hoodTrim)
     const logoCanvas = document.createElement('canvas')
     logoCanvas.width = 256
     logoCanvas.height = 96
@@ -262,23 +284,23 @@ export default function Workstation3D() {
     const logoTexture = new THREE.CanvasTexture(logoCanvas)
     logoTexture.colorSpace = THREE.SRGBColorSpace
     const backMark = new THREE.Mesh(new THREE.PlaneGeometry(.52, .21), new THREE.MeshBasicMaterial({ map: logoTexture, transparent: true, toneMapped: false }))
-    backMark.position.set(0, 1.28, 1.985)
-    scene.add(backMark)
+    backMark.position.set(0, 1.28, .585)
+    character.add(backMark)
 
-    const shoulderLeft = new THREE.Vector3(-.48, 1.69, 1.45)
-    const shoulderRight = new THREE.Vector3(.48, 1.69, 1.45)
-    const elbowLeft = new THREE.Vector3(-.56, 1.61, .92)
-    const elbowRight = new THREE.Vector3(.56, 1.61, .92)
-    const wristLeft = new THREE.Vector3(-.37, 1.75, .51)
-    const wristRight = new THREE.Vector3(.37, 1.75, .51)
+    const shoulderLeft = new THREE.Vector3(-.48, 1.69, .05)
+    const shoulderRight = new THREE.Vector3(.48, 1.69, .05)
+    const elbowLeft = new THREE.Vector3(-.56, 1.61, -.48)
+    const elbowRight = new THREE.Vector3(.56, 1.61, -.48)
+    const wristLeft = new THREE.Vector3(-.37, 1.75, -.89)
+    const wristRight = new THREE.Vector3(.37, 1.75, -.89)
     const limbGeo = new THREE.CylinderGeometry(.12, .14, 1, 9)
     const makeLimb = () => new THREE.Mesh(limbGeo, materials.arm)
     const arms = [makeLimb(), makeLimb(), makeLimb(), makeLimb()]
-    arms.forEach((arm) => scene.add(arm))
+    arms.forEach((arm) => character.add(arm))
     const hands = [wristLeft, wristRight].map(() => {
       const hand = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), materials.hoodEdge)
       hand.scale.set(1.1, .5, 1.35)
-      scene.add(hand)
+      character.add(hand)
       return hand
     })
 
@@ -303,6 +325,8 @@ export default function Workstation3D() {
     let frame = 0
     let lastTextureUpdate = 0
     let elapsed = 0
+    let scrollProgress = 0
+    let greetingState = false
     let sceneAnnounced = false
 
     const resize = () => {
@@ -327,13 +351,25 @@ export default function Workstation3D() {
     }
     const onPointerLeave = () => { pointer.x = 0; pointer.y = 0 }
 
-    const updateScene = (time) => {
+    const clamp = (value) => Math.min(1, Math.max(0, value))
+    const smoothstep = (value) => {
+      const amount = clamp(value)
+      return amount * amount * (3 - 2 * amount)
+    }
+
+    const updateScene = (time, progress = scrollProgress) => {
       const leftTap = Math.max(0, Math.sin(time * 9)) * .055
       const rightTap = Math.max(0, Math.sin(time * 9 + Math.PI)) * .055
-      wristLeft.set(-.37, 1.72 + leftTap, .51)
-      wristRight.set(.37, 1.72 + rightTap, .51)
+      wristLeft.set(-.37, 1.72 + leftTap, -.89)
+      wristRight.set(.37, 1.72 + rightTap, -.89)
       elbowLeft.y = 1.61 + leftTap * .45
       elbowRight.y = 1.61 + rightTap * .45
+      const waveProgress = smoothstep((progress - .5) / .42)
+      const waveSwing = reducedMotion ? 0 : Math.sin(time * 5.8) * .13
+      const waveElbow = new THREE.Vector3(-.72, 1.99, .02)
+      const waveWrist = new THREE.Vector3(-.95 + waveSwing, 2.29 + Math.cos(time * 5.8) * (reducedMotion ? 0 : .035), -.06)
+      elbowLeft.lerp(waveElbow, waveProgress)
+      wristLeft.lerp(waveWrist, waveProgress)
       connectLimb(arms[0], shoulderLeft, elbowLeft)
       connectLimb(arms[1], elbowLeft, wristLeft)
       connectLimb(arms[2], shoulderRight, elbowRight)
@@ -342,6 +378,7 @@ export default function Workstation3D() {
       hands[1].position.copy(wristRight)
       hands[0].rotation.x = Math.sin(time * 9) * .045
       hands[1].rotation.x = Math.sin(time * 9 + Math.PI) * .045
+      hands[0].rotation.z = waveProgress * (Math.sin(time * 5.8) * .2)
       const breath = Math.sin(time * .9) * .012
       torso.position.y = 1.12 + breath
       torso.rotation.x = -.1 + breath * .5
@@ -350,6 +387,7 @@ export default function Workstation3D() {
       head.rotation.y = Math.sin(time * .42) * .035
       head.rotation.x = Math.sin(time * .68) * .012
       hood.rotation.y = head.rotation.y * .45
+      character.rotation.y = Math.PI * smoothstep(progress / .76)
       particleField.position.y = Math.sin(time * .28) * .025
       greenLight.intensity = 3 + Math.sin(time * 1.2) * .22
       cyanLight.intensity = 1.25 + Math.sin(time * .75 + 1) * .1
@@ -362,11 +400,26 @@ export default function Workstation3D() {
       }
     }
 
+    const updateScrollProgress = () => {
+      const sceneTop = mount.getBoundingClientRect().top + window.scrollY
+      const turnStart = Math.max(0, sceneTop - window.innerHeight * .28)
+      scrollProgress = clamp((window.scrollY - turnStart) / (window.innerHeight * .64))
+      const nextGreetingState = scrollProgress >= .72
+      if (nextGreetingState !== greetingState) {
+        greetingState = nextGreetingState
+        setGreetingVisible(nextGreetingState)
+      }
+      if (reducedMotion) {
+        updateScene(elapsed, scrollProgress)
+        renderer.render(scene, camera)
+      }
+    }
+
     const renderLoop = (timestamp) => {
       frame = 0
       if (!inView || document.hidden || reducedMotion) return
       elapsed = timestamp * .001
-      updateScene(elapsed)
+      updateScene(elapsed, scrollProgress)
       renderer.render(scene, camera)
       frame = window.requestAnimationFrame(renderLoop)
     }
@@ -394,8 +447,10 @@ export default function Workstation3D() {
     mount.addEventListener('pointermove', onPointerMove, { passive: true })
     mount.addEventListener('pointerleave', onPointerLeave, { passive: true })
     window.addEventListener('resize', resize, { passive: true })
+    window.addEventListener('scroll', updateScrollProgress, { passive: true })
     document.addEventListener('visibilitychange', resume)
     motionPreference.addEventListener?.('change', onMotionPreferenceChange)
+    updateScrollProgress()
     if (!reducedMotion) resume()
 
     return () => {
@@ -404,6 +459,7 @@ export default function Workstation3D() {
       mount.removeEventListener('pointermove', onPointerMove)
       mount.removeEventListener('pointerleave', onPointerLeave)
       window.removeEventListener('resize', resize)
+      window.removeEventListener('scroll', updateScrollProgress)
       document.removeEventListener('visibilitychange', resume)
       motionPreference.removeEventListener?.('change', onMotionPreferenceChange)
       const disposedGeometries = new Set()
@@ -429,5 +485,13 @@ export default function Workstation3D() {
     }
   }, [])
 
-  return <div className="workstation-scene-slot" ref={mountRef}>{unsupported && staticFallback()}</div>
+  return (
+    <div className="workstation-scene-slot" ref={mountRef}>
+      {unsupported && staticFallback()}
+      <div className={`workstation-greeting${greetingVisible ? ' is-visible' : ''}`} aria-hidden={!greetingVisible} aria-live="polite" aria-atomic="true">
+        <span><i /> OPERATOR / SOCIAL MODE</span>
+        <p>Hi! Glad you’re here.</p>
+      </div>
+    </div>
+  )
 }

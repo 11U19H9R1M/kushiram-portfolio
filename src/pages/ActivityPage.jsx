@@ -15,9 +15,10 @@ const analyticsPanels = [
     title: 'GITHUB / ACTIVITY',
     icon: Code2,
     link: profile.links.github,
-    unavailable: 'Repository and contribution data unavailable',
-    note: profile.links.github ? 'A profile is linked, but live GitHub statistics are not connected.' : 'Add a GitHub profile URL to display verified repositories and contribution activity.',
-    linkLabel: 'Open GitHub profile',
+    page: '/github',
+    unavailable: 'Public profile and repository showcase',
+    note: 'A live public GitHub snapshot is available on the dedicated profile page.',
+    linkLabel: 'Open GitHub showcase',
   },
   {
     title: 'LEETCODE / STATS',
@@ -47,11 +48,11 @@ export function ActivityPage() {
               const Icon = panel.icon
               return (
                 <Reveal as="article" className="analytics-window" delay={index * 90} key={panel.title}>
-                  <header><span><Icon size={16} aria-hidden="true" /> {panel.title}</span><b className="data-unavailable"><i /> UNLINKED</b></header>
+                  <header><span><Icon size={16} aria-hidden="true" /> {panel.title}</span><b className={`data-unavailable${panel.link ? ' is-linked' : ''}`}><i /> {panel.link ? 'LINKED' : 'UNLINKED'}</b></header>
                   <div className="analytics-empty">
                     <span className={`analytics-icon${index ? ' analytics-icon-cyan' : ''}`}><Icon size={25} aria-hidden="true" /></span>
                     <p>{panel.unavailable}</p><small>{panel.note}</small>
-                    {panel.link ? <a href={panel.link} target="_blank" rel="noreferrer">{panel.linkLabel} <ArrowUpRight size={14} /></a> : <span className="unavailable-status">PROFILE LINK NOT PROVIDED</span>}
+                    {panel.page ? <Link to={panel.page}>{panel.linkLabel} <ArrowUpRight size={14} /></Link> : panel.link ? <a href={panel.link} target="_blank" rel="noreferrer">{panel.linkLabel} <ArrowUpRight size={14} /></a> : <span className="unavailable-status">PROFILE LINK NOT PROVIDED</span>}
                   </div>
                   <div className="analytics-footer"><span>DATA SOURCE</span><b>{panel.link ? 'PROFILE LINK' : 'NOT CONNECTED'}</b></div>
                 </Reveal>
