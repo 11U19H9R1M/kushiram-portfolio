@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Braces, Check, Code2, Cpu, Hand, ScanLine, Sparkles, Terminal } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Bot, Braces, Brain, Check, Code2, Coffee, Cpu, Hand, MessageCircle, Monitor, PartyPopper, ScanLine, Server, Sparkles, Terminal, X } from 'lucide-react'
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { profile, projects } from '../data/portfolio.js'
@@ -67,15 +67,53 @@ function IdentityTerminal() {
 
 export function Hero() {
   const heroRef = useRef(null)
-  const [operatorAction, setOperatorAction] = useState('auto')
+  const [returnAction] = useState(() => {
+    try {
+      const nextAction = sessionStorage.getItem('kushiram-return-action')
+      return ['celebrate', 'read', 'wave'].includes(nextAction) ? nextAction : 'auto'
+    } catch { return 'auto' }
+  })
+  const [operatorAction, setOperatorAction] = useState(returnAction)
+  const [hoverAction, setHoverAction] = useState('')
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  const [assistantAnswer, setAssistantAnswer] = useState('Pick a prompt to explore the portfolio. Answers are based on the information published here.')
+  const manualActionRef = useRef(false)
 
   const actionOptions = [
-    { id: 'auto', label: 'AUTO', icon: Cpu, description: 'Scroll to greet the operator.' },
-    { id: 'code', label: 'CODE', icon: Code2, description: 'The operator is focused on the keyboard.' },
-    { id: 'wave', label: 'WAVE', icon: Hand, description: 'The operator turns to say hello.' },
-    { id: 'stretch', label: 'STRETCH', icon: Sparkles, description: 'The operator takes a quick stretch break.' },
+    { id: 'auto', label: 'AUTO', icon: Cpu, description: 'The operator turns to greet you as you begin scrolling.' },
+    { id: 'code', label: 'CODE', icon: Code2, description: 'The operator types with a faster, focused rhythm.' },
+    { id: 'wave', label: 'WAVE', icon: Hand, description: 'The operator turns toward you and waves.' },
+    { id: 'think', label: 'THINK', icon: Brain, description: 'The operator pauses with a hand at the chin.' },
+    { id: 'celebrate', label: 'CELEBRATE', icon: PartyPopper, description: 'The operator raises both hands in a small celebration.' },
+    { id: 'read', label: 'READ', icon: BookOpen, description: 'The operator studies a small on-screen document.' },
+    { id: 'stretch', label: 'STRETCH', icon: Sparkles, description: 'The operator stretches both arms overhead.' },
     { id: 'roam', label: 'ROAM', icon: ScanLine, description: 'The operator swivels and scans the room.' },
+    { id: 'rest', label: 'REST', icon: Coffee, description: 'The operator takes a short seated break.' },
   ]
+
+  const assistantPrompts = [
+    { label: 'What does Kushiram build?', answer: `${profile.name} focuses on backend systems, full-stack web applications, and intelligent software. The project pages show the work currently featured in this portfolio.` },
+    { label: 'Which tools are in the stack?', answer: 'The listed stack includes Java, Spring Boot, React, JavaScript, SQL databases, Git, and AI / computer-vision tools. Open the Skills page for the full grouped list.' },
+    { label: 'How can we work together?', answer: 'Services include full-stack apps, backend APIs, and AI-focused prototypes. The listed freelance rate is $20/hour; project quotes are scoped separately.' },
+  ]
+
+  useEffect(() => {
+    if (!assistantOpen) return undefined
+    const onKeyDown = (event) => { if (event.key === 'Escape') setAssistantOpen(false) }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [assistantOpen])
+
+  useEffect(() => {
+    if (returnAction !== 'auto') {
+      try { sessionStorage.removeItem('kushiram-return-action') } catch { /* Session storage can be disabled. */ }
+    }
+    if (returnAction === 'auto') return undefined
+    const timer = window.setTimeout(() => {
+      if (!manualActionRef.current) setOperatorAction('auto')
+    }, 2000)
+    return () => window.clearTimeout(timer)
+  }, [returnAction])
 
   function trackPointer(event) {
     if (event.pointerType !== 'mouse') return
@@ -120,15 +158,21 @@ export function Hero() {
           <div className="workstation-grid" aria-hidden="true" />
           <WorkstationErrorBoundary>
             <Suspense fallback={<div className="workstation-fallback-loader"><span className="pulse-dot" /> RENDERING 3D WORKSTATION…</div>}>
-              <Workstation3D action={operatorAction} />
+            <Workstation3D action={hoverAction || operatorAction} />
             </Suspense>
           </WorkstationErrorBoundary>
+          <div className="workstation-hotspots" aria-label="Interactive workstation shortcuts">
+            <Link className="workstation-hotspot hotspot-monitor" to="/projects" onPointerEnter={() => setHoverAction('celebrate')} onPointerLeave={() => setHoverAction('')} onFocus={() => setHoverAction('celebrate')} onBlur={() => setHoverAction('')}><Monitor size={13} aria-hidden="true" /><span>MONITOR / PROJECTS</span></Link>
+            <Link className="workstation-hotspot hotspot-stack" to="/skills" onPointerEnter={() => setHoverAction('think')} onPointerLeave={() => setHoverAction('')} onFocus={() => setHoverAction('think')} onBlur={() => setHoverAction('')}><Server size={13} aria-hidden="true" /><span>STACK / SKILLS</span></Link>
+            <button className="workstation-hotspot hotspot-operator" type="button" onPointerEnter={() => setHoverAction('wave')} onPointerLeave={() => setHoverAction('')} onFocus={() => setHoverAction('wave')} onBlur={() => setHoverAction('')} onClick={() => setAssistantOpen((open) => !open)} aria-expanded={assistantOpen} aria-controls="operator-assistant"><MessageCircle size={13} aria-hidden="true" /><span>ASK OPERATOR</span></button>
+          </div>
+          {assistantOpen && <aside className="workstation-assistant" id="operator-assistant" role="dialog" aria-modal="false" aria-labelledby="operator-assistant-title"><header><span><Bot size={15} aria-hidden="true" /> LOCAL PORTFOLIO ASSISTANT</span><button type="button" onClick={() => setAssistantOpen(false)} aria-label="Close portfolio assistant"><X size={16} /></button></header><h2 id="operator-assistant-title">What would you like to know?</h2><p className="workstation-assistant-answer" aria-live="polite">{assistantAnswer}</p><div className="workstation-assistant-prompts">{assistantPrompts.map((prompt) => <button type="button" key={prompt.label} onClick={() => setAssistantAnswer(prompt.answer)}>{prompt.label}<ArrowUpRight size={12} aria-hidden="true" /></button>)}</div><Link to="/contact">Continue to contact <ArrowUpRight size={13} aria-hidden="true" /></Link></aside>}
           <div className="operator-control-deck">
             <div className="operator-control-head"><span><i /> OPERATOR ACTIONS</span><small>INTERACTIVE / LOCAL</small></div>
             <div className="operator-action-buttons" role="group" aria-label="Choose a workstation character action">
               {actionOptions.map((option) => {
                 const Icon = option.icon
-                return <button key={option.id} type="button" className={operatorAction === option.id ? 'is-active' : ''} aria-pressed={operatorAction === option.id} aria-label={`${option.label}: ${option.description}`} onClick={() => setOperatorAction(option.id)}><Icon size={14} aria-hidden="true" /><span>{option.label}</span></button>
+                return <button key={option.id} type="button" className={operatorAction === option.id ? 'is-active' : ''} aria-pressed={operatorAction === option.id} aria-label={`${option.label}: ${option.description}`} onClick={() => { manualActionRef.current = true; setOperatorAction(option.id) }}><Icon size={14} aria-hidden="true" /><span>{option.label}</span></button>
               })}
             </div>
             <p className="operator-action-status" aria-live="polite">{actionOptions.find((option) => option.id === operatorAction)?.description}</p>

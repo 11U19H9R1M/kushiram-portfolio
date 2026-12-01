@@ -2,12 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Cpu, ShieldCheck, Terminal } from 'lucide-react'
 
 const bootLines = [
-  'BIOS / checking interface layer',
-  'PROFILE / loading developer identity',
-  'MODULES / preparing portfolio routes',
-  'RENDER / loading three-dimensional workspace',
-  'NETWORK / establishing secure local session',
-  'DIAGNOSTICS / browser systems ready',
+  'SYSTEM / initializing portfolio interface',
+  'NETWORK / establishing secure connection',
+  'PROFILE / loading developer profile',
+  'DATABASE / verifying project database',
+  'ACCESS GRANTED / portfolio session ready',
 ]
 
 export function BootSequence() {
@@ -62,7 +61,7 @@ export function BootSequence() {
 
   return (
     <div className={`boot-screen${exiting ? ' is-exiting' : ''}`} role="dialog" aria-modal="true" aria-labelledby="boot-title">
-      <div className="boot-shell"><div className="boot-brand"><span className="boot-mark">KG</span><span>KUSHIRAM.DEV<small>SECURE PERSONAL SYSTEM</small></span></div><p className="boot-eyebrow"><span /> INITIALIZING PORTFOLIO WORKSTATION</p><h1 id="boot-title">SYSTEM<br /><span>BOOT</span></h1><div className="boot-console"><div className="boot-console-head"><Terminal size={14} /> BIOS / BOOT LOG <span>V2.0</span></div>{bootLines.map((line, index) => <p key={line} style={{ '--boot-line': index }}><span>{String(index + 1).padStart(2, '0')}</span><i>&gt;</i> {line}<b>OK</b></p>)}</div><div className="boot-progress-label"><span><Cpu size={14} /> MODULE INITIALIZATION</span><b>{progress}%</b></div><div className="boot-progress"><i style={{ transform: `scaleX(${progress / 100})` }} /></div><div className="boot-online"><ShieldCheck size={17} /> SYSTEM ONLINE <span>PORTFOLIO NODE READY</span></div><button className="boot-skip" ref={skipRef} type="button" onClick={finish}>Skip intro <span>ENTER ↗</span></button></div>
+      <div className="boot-shell"><div className="boot-brand"><span className="boot-mark">KG</span><span>KUSHIRAM.DEV<small>SECURE PERSONAL SYSTEM</small></span></div><p className="boot-eyebrow"><span /> INITIALIZING PORTFOLIO WORKSTATION</p><h1 id="boot-title">SYSTEM<br /><span>BOOT</span></h1><div className="boot-console"><div className="boot-console-head"><Terminal size={14} /> BIOS / BOOT LOG <span>V2.0</span></div>{bootLines.map((line, index) => <p key={line} style={{ '--boot-line': index }}><span>{String(index + 1).padStart(2, '0')}</span><i>&gt;</i> <span className="boot-message" style={{ '--boot-chars': line.length }}>{line}</span><b>OK</b></p>)}</div><div className="boot-progress-label"><span><Cpu size={14} /> MODULE INITIALIZATION</span><b>{progress}%</b></div><div className="boot-progress"><i style={{ transform: `scaleX(${progress / 100})` }} /></div><div className="boot-online"><ShieldCheck size={17} /> SYSTEM ONLINE <span>PORTFOLIO NODE READY</span></div><button className="boot-skip" ref={skipRef} type="button" onClick={finish}>Skip intro <span>ENTER ↗</span></button></div>
     </div>
   )
 }

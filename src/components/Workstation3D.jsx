@@ -278,11 +278,13 @@ export default function Workstation3D({ action = 'auto' }) {
     face.scale.set(.88, 1.03, .3)
     face.position.set(0, 2.15, -.42)
     character.add(face)
+    const eyes = []
     for (const x of [-.075, .075]) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(.019, 9, 7), materials.facialDetail)
       eye.scale.set(1, .8, .42)
       eye.position.set(x, 2.2, -.477)
       character.add(eye)
+      eyes.push(eye)
     }
     const nose = new THREE.Mesh(new THREE.SphereGeometry(.035, 10, 8), materials.face)
     nose.scale.set(.7, 1.15, .76)
@@ -355,6 +357,20 @@ export default function Workstation3D({ action = 'auto' }) {
       return hand
     })
 
+    const documentProp = new THREE.Group()
+    const paper = new THREE.Mesh(new THREE.BoxGeometry(.38, .52, .025), new THREE.MeshStandardMaterial({ color: '#092014', emissive: '#0c542c', emissiveIntensity: .5, roughness: .65, transparent: true, opacity: .94 }))
+    documentProp.add(paper)
+    for (let line = 0; line < 5; line += 1) {
+      const width = line === 0 ? .22 : .27
+      const documentLine = new THREE.Mesh(new THREE.BoxGeometry(width, .012, .009), materials.green)
+      documentLine.position.set(-.025, .14 - line * .055, .018)
+      documentProp.add(documentLine)
+    }
+    documentProp.position.set(.18, 1.96, -.52)
+    documentProp.rotation.set(-.12, -.16, -.1)
+    documentProp.visible = false
+    character.add(documentProp)
+
     // A small, fixed particle field stays behind the work surface.
     const particleCount = window.innerWidth < 640 ? 26 : 54
     const particles = new Float32Array(particleCount * 3)
@@ -381,6 +397,10 @@ export default function Workstation3D({ action = 'auto' }) {
     let stretchBlend = 0
     let manualWaveBlend = 0
     let roamBlend = 0
+    let thinkBlend = 0
+    let celebrateBlend = 0
+    let readBlend = 0
+    let restBlend = 0
     let sceneAnnounced = false
 
     const resize = () => {
@@ -410,20 +430,31 @@ export default function Workstation3D({ action = 'auto' }) {
       const amount = clamp(value)
       return amount * amount * (3 - 2 * amount)
     }
+    const poseVector = (base, poses) => {
+      const total = poses.reduce((sum, [, weight]) => sum + weight, 0)
+      const result = base.clone().multiplyScalar(Math.max(0, 1 - total))
+      for (const [pose, weight] of poses) result.addScaledVector(pose, weight)
+      return total > 1 ? result.multiplyScalar(1 / total) : result
+    }
 
     const updateScene = (time, progress = scrollProgress) => {
       const mode = actionRef.current
-      const leftTap = Math.max(0, Math.sin(time * 9)) * .055
-      const rightTap = Math.max(0, Math.sin(time * 9 + Math.PI)) * .055
+      const typingGain = mode === 'rest' ? .12 : mode === 'read' || mode === 'think' ? .36 : mode === 'code' ? 1.55 : 1
+      const leftTap = Math.max(0, Math.sin(time * (mode === 'code' ? 13 : 9))) * .055 * typingGain
+      const rightTap = Math.max(0, Math.sin(time * (mode === 'code' ? 13 : 9) + Math.PI)) * .055 * typingGain
       wristLeft.set(-.37, 1.72 + leftTap, -.89)
       wristRight.set(.37, 1.72 + rightTap, -.89)
       elbowLeft.y = 1.61 + leftTap * .45
       elbowRight.y = 1.61 + rightTap * .45
-      const autoWave = mode === 'auto' ? smoothstep((progress - .08) / .34) : 0
+      const autoWave = mode === 'auto' ? smoothstep((progress - .06) / .3) : 0
       const poseResponse = reducedMotion ? 1 : .08
       manualWaveBlend += ((mode === 'wave' ? 1 : 0) - manualWaveBlend) * poseResponse
       stretchBlend += ((mode === 'stretch' ? 1 : 0) - stretchBlend) * poseResponse
       roamBlend += ((mode === 'roam' ? 1 : 0) - roamBlend) * poseResponse
+      thinkBlend += ((mode === 'think' ? 1 : 0) - thinkBlend) * poseResponse
+      celebrateBlend += ((mode === 'celebrate' ? 1 : 0) - celebrateBlend) * poseResponse
+      readBlend += ((mode === 'read' ? 1 : 0) - readBlend) * poseResponse
+      restBlend += ((mode === 'rest' ? 1 : 0) - restBlend) * poseResponse
       const waveProgress = Math.max(autoWave, manualWaveBlend)
       const waveSwing = reducedMotion ? 0 : Math.sin(time * 5.8) * .13
       const waveElbowLeft = new THREE.Vector3(-.72, 1.99, .02)
@@ -434,14 +465,32 @@ export default function Workstation3D({ action = 'auto' }) {
       const stretchWristLeft = new THREE.Vector3(-.76, 2.58, -.02)
       const stretchElbowRight = new THREE.Vector3(.66, 2.27, .02)
       const stretchWristRight = new THREE.Vector3(.76, 2.58, -.02)
+      const thinkElbowRight = new THREE.Vector3(.49, 1.79, -.32)
+      const thinkWristRight = new THREE.Vector3(.25, 2.04, -.43)
+      const celebrateElbowLeft = new THREE.Vector3(-.75, 2.18, .02)
+      const celebrateWristLeft = new THREE.Vector3(-.94, 2.5, -.02)
+      const celebrateElbowRight = new THREE.Vector3(.75, 2.18, .02)
+      const celebrateWristRight = new THREE.Vector3(.94, 2.5, -.02)
+      const readElbowLeft = new THREE.Vector3(-.52, 1.7, -.32)
+      const readWristLeft = new THREE.Vector3(-.24, 1.86, -.55)
+      const readElbowRight = new THREE.Vector3(.48, 1.76, -.32)
+      const readWristRight = new THREE.Vector3(.2, 1.96, -.48)
+      const restElbowLeft = new THREE.Vector3(-.49, 1.36, -.24)
+      const restWristLeft = new THREE.Vector3(-.26, 1.18, -.5)
+      const restElbowRight = new THREE.Vector3(.49, 1.36, -.24)
+      const restWristRight = new THREE.Vector3(.26, 1.18, -.5)
       const baseElbowLeft = new THREE.Vector3(-.56, 1.61 + leftTap * .45, -.48)
       const baseWristLeft = new THREE.Vector3(-.37, 1.72 + leftTap, -.89)
       const baseElbowRight = new THREE.Vector3(.56, 1.61 + rightTap * .45, -.48)
       const baseWristRight = new THREE.Vector3(.37, 1.72 + rightTap, -.89)
-      elbowLeft.copy(baseElbowLeft).lerp(waveElbowLeft, waveProgress).lerp(stretchElbowLeft, stretchBlend)
-      wristLeft.copy(baseWristLeft).lerp(waveWristLeft, waveProgress).lerp(stretchWristLeft, stretchBlend)
-      elbowRight.copy(baseElbowRight).lerp(waveElbowRight, waveProgress).lerp(stretchElbowRight, stretchBlend)
-      wristRight.copy(baseWristRight).lerp(waveWristRight, waveProgress).lerp(stretchWristRight, stretchBlend)
+      const posesLeft = [[waveElbowLeft, waveProgress], [stretchElbowLeft, stretchBlend], [celebrateElbowLeft, celebrateBlend], [readElbowLeft, readBlend], [restElbowLeft, restBlend]]
+      const wristsLeft = [[waveWristLeft, waveProgress], [stretchWristLeft, stretchBlend], [celebrateWristLeft, celebrateBlend], [readWristLeft, readBlend], [restWristLeft, restBlend]]
+      const posesRight = [[waveElbowRight, waveProgress], [stretchElbowRight, stretchBlend], [thinkElbowRight, thinkBlend], [celebrateElbowRight, celebrateBlend], [readElbowRight, readBlend], [restElbowRight, restBlend]]
+      const wristsRight = [[waveWristRight, waveProgress], [stretchWristRight, stretchBlend], [thinkWristRight, thinkBlend], [celebrateWristRight, celebrateBlend], [readWristRight, readBlend], [restWristRight, restBlend]]
+      elbowLeft.copy(poseVector(baseElbowLeft, posesLeft))
+      wristLeft.copy(poseVector(baseWristLeft, wristsLeft))
+      elbowRight.copy(poseVector(baseElbowRight, posesRight))
+      wristRight.copy(poseVector(baseWristRight, wristsRight))
       connectLimb(arms[0], shoulderLeft, elbowLeft)
       connectLimb(arms[1], elbowLeft, wristLeft)
       connectLimb(arms[2], shoulderRight, elbowRight)
@@ -454,18 +503,25 @@ export default function Workstation3D({ action = 'auto' }) {
       hands[1].rotation.z = -waveProgress * (Math.sin(time * 5.8) * .2)
       hands[0].rotation.z -= stretchBlend * .18
       hands[1].rotation.z += stretchBlend * .18
+      hands[1].rotation.x += thinkBlend * -.48 + readBlend * .12
+      hands[0].rotation.x += readBlend * .12
+      documentProp.visible = readBlend > .08
       const breath = Math.sin(time * .9) * .012
-      torso.position.y = 1.12 + breath
-      torso.rotation.x = -.1 + breath * .5 - stretchBlend * .12
+      torso.position.y = 1.12 + breath - restBlend * .045 + celebrateBlend * Math.abs(Math.sin(time * 5)) * .025
+      torso.rotation.x = -.1 + breath * .5 - stretchBlend * .12 + restBlend * .12
       torso.rotation.z = Math.sin(time * .8) * .035 * roamBlend
       hood.position.y = 2.1 + breath
       head.position.y = 2.15 + breath
-      head.rotation.y = Math.sin(time * .42) * .035 + Math.sin(time * .9) * .36 * roamBlend
-      head.rotation.x = Math.sin(time * .68) * .012
+      head.rotation.y = Math.sin(time * .42) * .035 + Math.sin(time * .9) * .36 * roamBlend + pointer.x * .19
+      head.rotation.x = Math.sin(time * .68) * .012 + pointer.y * .06 + thinkBlend * .12 + restBlend * .08 + readBlend * .06
+      eyes.forEach((eye, index) => {
+        eye.position.x = (index === 0 ? -.075 : .075) + pointer.x * .014
+        eye.position.y = 2.2 - pointer.y * .012
+      })
       hood.rotation.y = head.rotation.y * .45
-      const autoTurn = mode === 'auto' ? smoothstep(progress / .52) : 0
+      const autoTurn = mode === 'auto' ? smoothstep(progress / .2) : 0
       const turnAmount = mode === 'wave' ? 1 : autoTurn
-      character.rotation.y = Math.PI * turnAmount + Math.sin(time * .72) * .3 * roamBlend
+      character.rotation.y = Math.PI * turnAmount + Math.sin(time * .72) * .3 * roamBlend + celebrateBlend * .16
       character.position.x = Math.sin(time * .72) * .045 * roamBlend
       particleField.position.y = Math.sin(time * .28) * .025
       greenLight.intensity = 3 + Math.sin(time * 1.2) * .22
@@ -485,7 +541,7 @@ export default function Workstation3D({ action = 'auto' }) {
       const turnStart = Math.max(0, sceneTop - window.innerHeight * .28)
       scrollProgress = clamp((window.scrollY - turnStart) / (window.innerHeight * .64))
       scrollProgressRef.current = scrollProgress
-      const nextGreetingState = actionRef.current === 'wave' || (actionRef.current === 'auto' && scrollProgress >= .08)
+      const nextGreetingState = actionRef.current === 'wave' || (actionRef.current === 'auto' && scrollProgress >= .025)
       if (nextGreetingState !== greetingState) {
         greetingState = nextGreetingState
         setGreetingVisible(nextGreetingState)

@@ -18,6 +18,7 @@ import { NotFoundPage } from './pages/NotFoundPage.jsx'
 import { ProjectsPage } from './pages/ProjectsPage.jsx'
 import { ProjectDetailPage } from './pages/ProjectDetailPage.jsx'
 import { ResumePage } from './pages/ResumePage.jsx'
+import { ServicesPage } from './pages/ServicesPage.jsx'
 import { SkillsPage } from './pages/SkillsPage.jsx'
 import { profile, projects } from './data/portfolio.js'
 import { BackToTop } from './components/BackToTop.jsx'
@@ -28,6 +29,7 @@ const pageMeta = {
   '/about': ['About — Kushiram Gadde', 'Meet Kushiram Gadde, a software developer focused on backend systems, full-stack applications, and intelligent software.'],
   '/skills': ['Skills — Kushiram Gadde', 'Explore the development technologies and tools in Kushiram Gadde’s portfolio.'],
   '/projects': ['Projects — Kushiram Gadde', 'Selected software projects by Kushiram Gadde across hiring, healthcare, PDF tools, computer vision, and more.'],
+  '/services': ['Services — Kushiram Gadde', 'Full-stack web development, backend API, and AI prototype services with a transparent hourly rate and project quote approach.'],
   '/experience': ['Experience — Kushiram Gadde', 'Education and backend development internship experience for Kushiram Gadde.'],
   '/achievements': ['Achievements — Kushiram Gadde', 'Verified certifications and milestones from Kushiram Gadde’s resume.'],
   '/activity': ['Activity — Kushiram Gadde', 'Portfolio activity snapshot. Live GitHub and LeetCode metrics are shown only when connected.'],
@@ -41,6 +43,13 @@ function RouteEffects() {
   const { pathname, hash } = useLocation()
 
   useEffect(() => {
+    if (pathname.startsWith('/projects') || pathname === '/achievements') {
+      try { sessionStorage.setItem('kushiram-return-action', 'celebrate') } catch { /* Session storage can be disabled. */ }
+    } else if (pathname === '/resume') {
+      try { sessionStorage.setItem('kushiram-return-action', 'read') } catch { /* Session storage can be disabled. */ }
+    } else if (pathname === '/contact') {
+      try { sessionStorage.setItem('kushiram-return-action', 'wave') } catch { /* Session storage can be disabled. */ }
+    }
     const projectSlug = pathname.startsWith('/projects/') ? pathname.split('/')[2] : ''
     const project = projects.find((item) => item.slug === projectSlug)
     const [title, description] = project
@@ -130,6 +139,7 @@ function RouteContent() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/skills" element={<SkillsPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/services" element={<ServicesPage />} />
             <Route path="/projects/:slug" element={<ProjectDetailPage />} />
             <Route path="/experience" element={<ExperiencePage />} />
             <Route path="/achievements" element={<AchievementsPage />} />

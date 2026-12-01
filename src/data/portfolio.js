@@ -25,13 +25,38 @@ export const navigation = [
   { number: '02', label: 'About', href: '/about' },
   { number: '03', label: 'Skills', href: '/skills' },
   { number: '04', label: 'Projects', href: '/projects' },
-  { number: '05', label: 'Experience', href: '/experience' },
-  { number: '06', label: 'Achievements', href: '/achievements' },
-  { number: '07', label: 'Activity', href: '/activity' },
-  { number: '08', label: 'Resume', href: '/resume' },
-  { number: '09', label: 'Contact', href: '/contact' },
-  { number: '10', label: 'GitHub', href: '/github' },
-  { number: '11', label: 'LinkedIn', href: '/linkedin' },
+  { number: '05', label: 'Services', href: '/services' },
+  { number: '06', label: 'Experience', href: '/experience' },
+  { number: '07', label: 'Achievements', href: '/achievements' },
+  { number: '08', label: 'Activity', href: '/activity' },
+  { number: '09', label: 'Resume', href: '/resume' },
+  { number: '10', label: 'Contact', href: '/contact' },
+  { number: '11', label: 'GitHub', href: '/github' },
+  { number: '12', label: 'LinkedIn', href: '/linkedin' },
+]
+
+export const services = [
+  {
+    number: '01',
+    title: 'Full-stack web applications',
+    summary: 'Responsive product interfaces connected to dependable application logic and data.',
+    focus: ['React interfaces', 'REST API integration', 'Authentication and data flows'],
+    icon: 'layers',
+  },
+  {
+    number: '02',
+    title: 'Backend services & APIs',
+    summary: 'Structured server-side features with clear endpoints, validation, and persistence.',
+    focus: ['Java / Spring Boot', 'API design', 'SQL and document databases'],
+    icon: 'server',
+  },
+  {
+    number: '03',
+    title: 'AI-enabled prototypes',
+    summary: 'Focused experiments that bring listed AI, retrieval, or computer-vision tools into a useful workflow.',
+    focus: ['LLM and RAG workflows', 'AI agent concepts', 'YOLO / OpenCV prototypes'],
+    icon: 'sparkles',
+  },
 ]
 
 export const skillGroups = [
@@ -129,11 +154,12 @@ export const projects = [
 ]
 
 export const workflowSteps = [
-  { number: '01', title: 'Understand the Problem', detail: 'Clarify the need, users, and constraints before shaping a solution.' },
-  { number: '02', title: 'Design the Architecture', detail: 'Choose clear boundaries and a structure that supports the product.' },
-  { number: '03', title: 'Develop the Solution', detail: 'Build the experience in small, connected, reviewable pieces.' },
-  { number: '04', title: 'Test and Optimize', detail: 'Check behavior, accessibility, and performance across devices.' },
-  { number: '05', title: 'Deploy and Improve', detail: 'Ship carefully, learn from use, and make the next iteration better.' },
+  { number: '01', title: 'Discovery', detail: 'Understand the people, problem, constraints, and outcomes that matter.' },
+  { number: '02', title: 'Planning', detail: 'Break the work into a clear scope, milestones, and technical decisions.' },
+  { number: '03', title: 'Design', detail: 'Map the key journeys, information, and interface states before implementation.' },
+  { number: '04', title: 'Development', detail: 'Build in connected pieces with readable code and regular progress checkpoints.' },
+  { number: '05', title: 'Testing', detail: 'Check functionality, accessibility, responsive behavior, and performance.' },
+  { number: '06', title: 'Delivery', detail: 'Share the finished work, document what matters, and identify the next iteration.' },
 ]
 
 export const learningTopics = [
