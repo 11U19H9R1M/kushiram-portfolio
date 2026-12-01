@@ -11,7 +11,7 @@ export function LinkedInPage() {
   return (
     <>
       <PageIntro index="11" route="linkedin" title={<>PROFESSIONAL<br /><span>NETWORK.</span></>} description="A portfolio-backed introduction, with a direct route to Kushiram’s LinkedIn profile." />
-      <section className="section-pad profile-showcase-section linkedin-showcase-section">
+      <section className="section-pad profile-showcase-section linkedin-showcase-section" data-scroll-signal data-signal-name="linkedin profile">
         <div className="page-shell">
           <Reveal className="linkedin-profile-shell">
             <div className="linkedin-cover"><span>CONNECTION / OPEN</span><i /><i /><i /></div>

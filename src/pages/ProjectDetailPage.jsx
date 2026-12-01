@@ -19,7 +19,7 @@ export function ProjectDetailPage() {
         title={<>PROJECT<br /><span>CASE STUDY.</span></>}
         description={`${project.name} · ${project.category}. Product scope, interface details, and the recorded technology inventory.`}
       />
-      <section className="project-case-page section-pad">
+      <section className="project-case-page section-pad" data-scroll-signal data-signal-name={`${project.name} case study`}>
         <div className="page-shell">
           <Link className="case-back-link" to="/projects"><ArrowLeft size={15} aria-hidden="true" /> Back to all projects</Link>
           <div className="case-hero-grid">
@@ -50,7 +50,7 @@ export function ProjectDetailPage() {
             </article>
           </div>
 
-          <section className="stack-map-panel" aria-labelledby="stack-map-title">
+          <section className="stack-map-panel" aria-labelledby="stack-map-title" data-scroll-signal data-signal-name={`${project.name} stack map`}>
             <div className="stack-map-heading">
               <div><p className="eyebrow-code">03 / {project.technologyLabel ?? 'STACK MAP'}</p><h3 id="stack-map-title">{project.technologyLabel === 'CAPABILITY TAGS' ? 'Capabilities shown' : 'Technologies on record'}</h3></div>
               <span>{project.technologyNote ?? 'Technology inventory from the portfolio project record.'}</span>

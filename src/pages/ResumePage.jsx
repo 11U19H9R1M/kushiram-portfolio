@@ -12,7 +12,7 @@ export function ResumePage() {
         title={<>CAREER<br /><span>DOCUMENT.</span></>}
         description="Preview the résumé currently included with the portfolio, then download the PDF."
       />
-      <section className="section-pad resume-section">
+      <section className="section-pad resume-section" data-scroll-signal data-signal-name="resume archive">
         <div className="page-shell resume-layout">
           <Reveal className="resume-preview-shell">
             <div className="resume-preview-toolbar">

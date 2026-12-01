@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Braces, Check, Code2, Cpu, Terminal } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Braces, Check, Code2, Cpu, Hand, ScanLine, Sparkles, Terminal } from 'lucide-react'
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { profile, projects } from '../data/portfolio.js'
@@ -67,6 +67,15 @@ function IdentityTerminal() {
 
 export function Hero() {
   const heroRef = useRef(null)
+  const [operatorAction, setOperatorAction] = useState('auto')
+
+  const actionOptions = [
+    { id: 'auto', label: 'AUTO', icon: Cpu, description: 'Scroll to greet the operator.' },
+    { id: 'code', label: 'CODE', icon: Code2, description: 'The operator is focused on the keyboard.' },
+    { id: 'wave', label: 'WAVE', icon: Hand, description: 'The operator turns to say hello.' },
+    { id: 'stretch', label: 'STRETCH', icon: Sparkles, description: 'The operator takes a quick stretch break.' },
+    { id: 'roam', label: 'ROAM', icon: ScanLine, description: 'The operator swivels and scans the room.' },
+  ]
 
   function trackPointer(event) {
     if (event.pointerType !== 'mouse') return
@@ -94,7 +103,7 @@ export function Hero() {
   }
 
   return (
-    <section className="hero-section" ref={heroRef} onPointerMove={trackPointer} onPointerLeave={resetPointer} aria-labelledby="hero-heading">
+    <section className="hero-section" ref={heroRef} onPointerMove={trackPointer} onPointerLeave={resetPointer} aria-labelledby="hero-heading" data-scroll-signal data-signal-name="home system">
       <div className="hero-noise" aria-hidden="true" />
       <div className="hero-grid page-shell">
         <div className="hero-copy">
@@ -111,9 +120,19 @@ export function Hero() {
           <div className="workstation-grid" aria-hidden="true" />
           <WorkstationErrorBoundary>
             <Suspense fallback={<div className="workstation-fallback-loader"><span className="pulse-dot" /> RENDERING 3D WORKSTATION…</div>}>
-              <Workstation3D />
+              <Workstation3D action={operatorAction} />
             </Suspense>
           </WorkstationErrorBoundary>
+          <div className="operator-control-deck">
+            <div className="operator-control-head"><span><i /> OPERATOR ACTIONS</span><small>INTERACTIVE / LOCAL</small></div>
+            <div className="operator-action-buttons" role="group" aria-label="Choose a workstation character action">
+              {actionOptions.map((option) => {
+                const Icon = option.icon
+                return <button key={option.id} type="button" className={operatorAction === option.id ? 'is-active' : ''} aria-pressed={operatorAction === option.id} aria-label={`${option.label}: ${option.description}`} onClick={() => setOperatorAction(option.id)}><Icon size={14} aria-hidden="true" /><span>{option.label}</span></button>
+              })}
+            </div>
+            <p className="operator-action-status" aria-live="polite">{actionOptions.find((option) => option.id === operatorAction)?.description}</p>
+          </div>
           <div className="status-hud"><p>// LIVE SYSTEM</p><span><i /> Portfolio <b>Online</b></span><span><i /> Projects <b>{String(projects.length).padStart(2, '0')}</b></span><span><i /> Focus <b>Building</b></span></div>
           <div className="coordinate">SYSTEM / PORTFOLIO<br />SECURE SHELL</div><div className="workstation-caption">FIG 01 / LIVE 3D WORKSTATION <span>NO. 001</span></div>
         </div>

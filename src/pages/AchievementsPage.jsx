@@ -7,7 +7,7 @@ export function AchievementsPage() {
   return (
     <>
       <PageIntro index="06" route="achievements" title={<>PROOF OF<br /><span>PROGRESS.</span></>} description="Credentials and milestones that are present in the supplied resume." />
-      <section className="section-pad achievements-section">
+      <section className="section-pad achievements-section" data-scroll-signal data-signal-name="certifications and milestones">
         <div className="page-shell">
           <p className="section-eyebrow"><span>01</span> CERTIFICATIONS</p>
           <div className="credential-grid">{certifications.map((item, index) => <Reveal as="article" className="credential-card" delay={index * 70} key={item.name}><span className="credential-icon"><BadgeCheck size={22} aria-hidden="true" /></span><p className="eyebrow-code">{item.issuer} / {item.date}</p><h2>{item.name}</h2><p className="credential-issuer">Course completion</p><span className="credential-corner">VERIFIED IN RESUME</span></Reveal>)}</div>

@@ -23,7 +23,7 @@ export function DashboardDock() {
   ]
 
   return (
-    <section className="dashboard-dock-section" aria-labelledby="dashboard-dock-heading">
+    <section className="dashboard-dock-section" aria-labelledby="dashboard-dock-heading" data-scroll-signal data-signal-name="portfolio modules">
       <div className="page-shell dashboard-dock">
         <header className="dashboard-dock-head">
           <div><p className="eyebrow-code">// SYSTEM / QUICK ACCESS</p><h2 id="dashboard-dock-heading">CHOOSE A MODULE<span>.</span></h2></div>

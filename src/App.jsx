@@ -21,6 +21,7 @@ import { ResumePage } from './pages/ResumePage.jsx'
 import { SkillsPage } from './pages/SkillsPage.jsx'
 import { profile, projects } from './data/portfolio.js'
 import { BackToTop } from './components/BackToTop.jsx'
+import { ScrollSystemSignals } from './components/ScrollSystemSignals.jsx'
 
 const pageMeta = {
   '/': ['Kushiram Gadde — Software Developer', 'Kushiram Gadde builds scalable backend systems, full-stack applications, and intelligent software.'],
@@ -146,6 +147,7 @@ function RouteContent() {
       <BackToTop />
       {contextPosition && <ContextMenu position={contextPosition} onClose={dismissContext} onOpenTerminal={() => setTerminalOpen(true)} onCopyEmail={() => copyText(profile.email, 'Email address copied to clipboard.')} onCopyLink={() => copyText(window.location.href, 'Portfolio link copied to clipboard.')} />}
       <SystemToast message={toast} onDismiss={dismissToast} />
+      <ScrollSystemSignals />
     </div>
   )
 }

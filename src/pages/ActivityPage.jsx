@@ -34,7 +34,7 @@ export function ActivityPage() {
   return (
     <>
       <PageIntro index="07" route="activity" title={<>SYSTEM<br /><span>ACTIVITY.</span></>} description="A grounded snapshot of the work and profiles currently represented in this portfolio." />
-      <section className="section-pad activity-section">
+      <section className="section-pad activity-section" data-scroll-signal data-signal-name="activity dashboard">
         <div className="page-shell">
           <div className="activity-metrics">
             {metrics.map((metric, index) => (

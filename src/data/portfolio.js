@@ -35,12 +35,12 @@ export const navigation = [
 ]
 
 export const skillGroups = [
-  { number: '01', title: 'Programming', description: 'Languages used across software, APIs, and data workflows.', skills: ['Java', 'JavaScript', 'Python', 'TypeScript', 'SQL'] },
-  { number: '02', title: 'Frontend Development', description: 'Responsive interfaces and modern web experiences.', skills: ['HTML5', 'CSS3', 'React.js', 'Next.js', 'Tailwind CSS', 'Bootstrap'] },
-  { number: '03', title: 'Backend Development', description: 'Application logic, APIs, and secure service layers.', skills: ['Spring Boot', 'Spring Security', 'REST APIs', 'JWT Authentication', 'Hibernate', 'JPA'] },
-  { number: '04', title: 'Databases', description: 'Structured and document data for application needs.', skills: ['MySQL', 'PostgreSQL', 'MongoDB'] },
-  { number: '05', title: 'AI & Intelligent Applications', description: 'Exploring intelligent workflows and computer vision.', skills: ['Large Language Models', 'Retrieval-Augmented Generation (RAG)', 'AI Agents', 'YOLO', 'OpenCV', 'Machine Learning'] },
-  { number: '06', title: 'Tools & Technologies', description: 'Tools that support development, collaboration, and delivery.', skills: ['Git', 'GitHub', 'Docker', 'Postman', 'Swagger', 'VS Code'] },
+  { number: '01', title: 'Programming', description: 'Languages used across software, APIs, and data workflows.', appliedTo: 'Java and SQL support service work; JavaScript, TypeScript, and Python support web and AI experiments.', skills: ['Java', 'JavaScript', 'Python', 'TypeScript', 'SQL'] },
+  { number: '02', title: 'Frontend Development', description: 'Responsive interfaces and modern web experiences.', appliedTo: 'Component-driven screens, client-side routing, form interactions, and responsive layout work.', skills: ['HTML5', 'CSS3', 'React.js', 'Next.js', 'Tailwind CSS', 'Bootstrap'] },
+  { number: '03', title: 'Backend Development', description: 'Application logic, APIs, and secure service layers.', appliedTo: 'REST endpoints, request validation, token-based authentication, and persistence workflows.', skills: ['Spring Boot', 'Spring Security', 'REST APIs', 'JWT Authentication', 'Hibernate', 'JPA'] },
+  { number: '04', title: 'Databases', description: 'Structured and document data for application needs.', appliedTo: 'Relational records in MySQL and PostgreSQL, plus document-oriented data with MongoDB.', skills: ['MySQL', 'PostgreSQL', 'MongoDB'] },
+  { number: '05', title: 'AI & Intelligent Applications', description: 'Exploring intelligent workflows and computer vision.', appliedTo: 'Language model and agent experiments alongside YOLO and OpenCV computer vision workflows.', skills: ['Large Language Models', 'Retrieval-Augmented Generation (RAG)', 'AI Agents', 'YOLO', 'OpenCV', 'Machine Learning'] },
+  { number: '06', title: 'Tools & Technologies', description: 'Tools that support development, collaboration, and delivery.', appliedTo: 'Version control, API inspection, service documentation, container workflows, and daily development.', skills: ['Git', 'GitHub', 'Docker', 'Postman', 'Swagger', 'VS Code'] },
 ]
 
 export const experience = [

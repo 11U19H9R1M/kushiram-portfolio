@@ -48,7 +48,7 @@ export function GitHubPage() {
   return (
     <>
       <PageIntro index="10" route="github" title={<>CODE<br /><span>PROFILE.</span></>} description="A live snapshot of public repositories and activity from Kushiram’s GitHub profile." />
-      <section className="section-pad profile-showcase-section github-showcase-section">
+      <section className="section-pad profile-showcase-section github-showcase-section" data-scroll-signal data-signal-name="github profile dashboard">
         <div className="page-shell">
           <Reveal className="github-profile-card">
             <div className="github-identity">
@@ -81,7 +81,7 @@ export function GitHubPage() {
           </div>
 
           <div className="github-lower-grid">
-            <section className="github-repo-section" aria-labelledby="github-repos-title">
+            <section className="github-repo-section" aria-labelledby="github-repos-title" data-scroll-signal data-signal-name="public repositories">
               <div className="profile-section-heading"><div><p className="eyebrow-code">// RECENT PUBLIC WORK</p><h2 id="github-repos-title">Repository feed<span>.</span></h2></div><a href={`${profile.links.github}?tab=repositories`} target="_blank" rel="noreferrer">All repositories <ArrowUpRight size={14} /></a></div>
               {snapshot.loading && <p className="github-feed-message" role="status">Connecting to the public GitHub API…</p>}
               {snapshot.error && <p className="github-feed-message is-error" role="status">{snapshot.error} The external profile link remains available above.</p>}

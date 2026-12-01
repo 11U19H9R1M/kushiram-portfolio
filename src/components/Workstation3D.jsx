@@ -101,10 +101,19 @@ function staticFallback() {
   )
 }
 
-export default function Workstation3D() {
+export default function Workstation3D({ action = 'auto' }) {
   const mountRef = useRef(null)
+  const actionRef = useRef(action)
+  const scrollProgressRef = useRef(0)
+  const updateSceneRef = useRef(null)
   const [unsupported, setUnsupported] = useState(false)
   const [greetingVisible, setGreetingVisible] = useState(false)
+
+  useEffect(() => {
+    actionRef.current = action
+    setGreetingVisible(action === 'wave' || (action === 'auto' && scrollProgressRef.current >= .08))
+    updateSceneRef.current?.()
+  }, [action])
 
   useEffect(() => {
     const mount = mountRef.current
@@ -141,7 +150,10 @@ export default function Workstation3D() {
       hoodie: new THREE.MeshStandardMaterial({ color: '#1b2b21', emissive: '#0a170d', emissiveIntensity: .72, roughness: .9 }),
       hoodEdge: new THREE.MeshStandardMaterial({ color: '#334a39', roughness: .66, metalness: .1 }),
       arm: new THREE.MeshStandardMaterial({ color: '#1f2d23', roughness: .88 }),
-      face: new THREE.MeshStandardMaterial({ color: '#91a798', emissive: '#0b2618', emissiveIntensity: .52, roughness: .8 }),
+      face: new THREE.MeshStandardMaterial({ color: '#aa8168', roughness: .88 }),
+      facialDetail: new THREE.MeshStandardMaterial({ color: '#2b1d19', roughness: .85 }),
+      hair: new THREE.MeshStandardMaterial({ color: '#0b100d', roughness: .94 }),
+      headset: new THREE.MeshStandardMaterial({ color: '#0a1210', roughness: .42, metalness: .28 }),
       chair: new THREE.MeshStandardMaterial({ color: '#101813', roughness: .66, metalness: .28 }),
       key: new THREE.MeshStandardMaterial({ color: '#27372c', roughness: .54, metalness: .18, emissive: '#07120b' }),
       green: new THREE.MeshStandardMaterial({ color: '#2aff79', emissive: '#08cf4c', emissiveIntensity: 1.9, roughness: .28 }),
@@ -258,19 +270,46 @@ export default function Workstation3D() {
     head.scale.set(1, 1.08, .9)
     head.position.set(0, 2.15, -.18)
     character.add(head)
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(.28, 16, 12), materials.hair)
+    hair.scale.set(1.08, .54, .92)
+    hair.position.set(0, 2.37, -.16)
+    character.add(hair)
     const face = new THREE.Mesh(new THREE.SphereGeometry(.18, 16, 12), materials.face)
     face.scale.set(.88, 1.03, .3)
     face.position.set(0, 2.15, -.42)
     character.add(face)
     for (const x of [-.075, .075]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(.025, 9, 7), materials.green)
-      eye.scale.set(1, .7, .45)
-      eye.position.set(x, 2.2, -.475)
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.019, 9, 7), materials.facialDetail)
+      eye.scale.set(1, .8, .42)
+      eye.position.set(x, 2.2, -.477)
       character.add(eye)
     }
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(.035, 10, 8), materials.face)
+    nose.scale.set(.7, 1.15, .76)
+    nose.position.set(0, 2.13, -.49)
+    character.add(nose)
+    box(character, materials.facialDetail, [.075, .009, .008], [0, 2.045, -.482])
     const hoodTrim = new THREE.Mesh(new THREE.TorusGeometry(.30, .018, 6, 36), materials.green)
     hoodTrim.position.set(0, 2.15, -.41)
     character.add(hoodTrim)
+    const headsetBand = new THREE.Mesh(new THREE.TorusGeometry(.29, .026, 7, 28, Math.PI), materials.headset)
+    headsetBand.scale.set(1.08, 1.12, .85)
+    headsetBand.position.set(0, 2.28, -.14)
+    character.add(headsetBand)
+    for (const side of [-1, 1]) {
+      const earCup = new THREE.Mesh(new THREE.SphereGeometry(.095, 14, 10), materials.headset)
+      earCup.scale.set(.52, 1.12, .9)
+      earCup.position.set(side * .30, 2.14, -.16)
+      character.add(earCup)
+      const earRing = new THREE.Mesh(new THREE.TorusGeometry(.072, .012, 6, 20), materials.cyan)
+      earRing.position.set(side * .315, 2.14, -.245)
+      earRing.rotation.y = Math.PI
+      character.add(earRing)
+    }
+    // Cloth and zipper details stay subtle until the operator turns toward the viewer.
+    box(character, materials.edge, [.014, .42, .012], [0, 1.34, -.425])
+    cylinder(character, materials.hoodEdge, .014, .014, .19, [-.095, 1.77, -.405], 7)
+    cylinder(character, materials.hoodEdge, .014, .014, .19, [.095, 1.77, -.405], 7)
     const logoCanvas = document.createElement('canvas')
     logoCanvas.width = 256
     logoCanvas.height = 96
@@ -298,8 +337,20 @@ export default function Workstation3D() {
     const arms = [makeLimb(), makeLimb(), makeLimb(), makeLimb()]
     arms.forEach((arm) => character.add(arm))
     const hands = [wristLeft, wristRight].map(() => {
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), materials.hoodEdge)
-      hand.scale.set(1.1, .5, 1.35)
+      const hand = new THREE.Group()
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(.105, 12, 9), materials.face)
+      palm.scale.set(1.12, .58, 1.22)
+      hand.add(palm)
+      for (let finger = 0; finger < 4; finger += 1) {
+        const digit = new THREE.Mesh(new THREE.CapsuleGeometry(.018, .055, 2, 6), materials.face)
+        digit.position.set(-.065 + finger * .043, -.018, -.065)
+        digit.rotation.x = -.5
+        hand.add(digit)
+      }
+      const cuff = new THREE.Mesh(new THREE.TorusGeometry(.105, .012, 5, 16), materials.hoodEdge)
+      cuff.rotation.y = Math.PI / 2
+      cuff.position.z = .03
+      hand.add(cuff)
       character.add(hand)
       return hand
     })
@@ -327,6 +378,9 @@ export default function Workstation3D() {
     let elapsed = 0
     let scrollProgress = 0
     let greetingState = false
+    let stretchBlend = 0
+    let manualWaveBlend = 0
+    let roamBlend = 0
     let sceneAnnounced = false
 
     const resize = () => {
@@ -358,18 +412,36 @@ export default function Workstation3D() {
     }
 
     const updateScene = (time, progress = scrollProgress) => {
+      const mode = actionRef.current
       const leftTap = Math.max(0, Math.sin(time * 9)) * .055
       const rightTap = Math.max(0, Math.sin(time * 9 + Math.PI)) * .055
       wristLeft.set(-.37, 1.72 + leftTap, -.89)
       wristRight.set(.37, 1.72 + rightTap, -.89)
       elbowLeft.y = 1.61 + leftTap * .45
       elbowRight.y = 1.61 + rightTap * .45
-      const waveProgress = smoothstep((progress - .5) / .42)
+      const autoWave = mode === 'auto' ? smoothstep((progress - .08) / .34) : 0
+      const poseResponse = reducedMotion ? 1 : .08
+      manualWaveBlend += ((mode === 'wave' ? 1 : 0) - manualWaveBlend) * poseResponse
+      stretchBlend += ((mode === 'stretch' ? 1 : 0) - stretchBlend) * poseResponse
+      roamBlend += ((mode === 'roam' ? 1 : 0) - roamBlend) * poseResponse
+      const waveProgress = Math.max(autoWave, manualWaveBlend)
       const waveSwing = reducedMotion ? 0 : Math.sin(time * 5.8) * .13
-      const waveElbow = new THREE.Vector3(-.72, 1.99, .02)
-      const waveWrist = new THREE.Vector3(-.95 + waveSwing, 2.29 + Math.cos(time * 5.8) * (reducedMotion ? 0 : .035), -.06)
-      elbowLeft.lerp(waveElbow, waveProgress)
-      wristLeft.lerp(waveWrist, waveProgress)
+      const waveElbowLeft = new THREE.Vector3(-.72, 1.99, .02)
+      const waveWristLeft = new THREE.Vector3(-.95 + waveSwing, 2.29 + Math.cos(time * 5.8) * (reducedMotion ? 0 : .035), -.06)
+      const waveElbowRight = new THREE.Vector3(.72, 1.99, .02)
+      const waveWristRight = new THREE.Vector3(.95 - waveSwing, 2.29 + Math.cos(time * 5.8) * (reducedMotion ? 0 : .035), -.06)
+      const stretchElbowLeft = new THREE.Vector3(-.66, 2.27, .02)
+      const stretchWristLeft = new THREE.Vector3(-.76, 2.58, -.02)
+      const stretchElbowRight = new THREE.Vector3(.66, 2.27, .02)
+      const stretchWristRight = new THREE.Vector3(.76, 2.58, -.02)
+      const baseElbowLeft = new THREE.Vector3(-.56, 1.61 + leftTap * .45, -.48)
+      const baseWristLeft = new THREE.Vector3(-.37, 1.72 + leftTap, -.89)
+      const baseElbowRight = new THREE.Vector3(.56, 1.61 + rightTap * .45, -.48)
+      const baseWristRight = new THREE.Vector3(.37, 1.72 + rightTap, -.89)
+      elbowLeft.copy(baseElbowLeft).lerp(waveElbowLeft, waveProgress).lerp(stretchElbowLeft, stretchBlend)
+      wristLeft.copy(baseWristLeft).lerp(waveWristLeft, waveProgress).lerp(stretchWristLeft, stretchBlend)
+      elbowRight.copy(baseElbowRight).lerp(waveElbowRight, waveProgress).lerp(stretchElbowRight, stretchBlend)
+      wristRight.copy(baseWristRight).lerp(waveWristRight, waveProgress).lerp(stretchWristRight, stretchBlend)
       connectLimb(arms[0], shoulderLeft, elbowLeft)
       connectLimb(arms[1], elbowLeft, wristLeft)
       connectLimb(arms[2], shoulderRight, elbowRight)
@@ -379,15 +451,22 @@ export default function Workstation3D() {
       hands[0].rotation.x = Math.sin(time * 9) * .045
       hands[1].rotation.x = Math.sin(time * 9 + Math.PI) * .045
       hands[0].rotation.z = waveProgress * (Math.sin(time * 5.8) * .2)
+      hands[1].rotation.z = -waveProgress * (Math.sin(time * 5.8) * .2)
+      hands[0].rotation.z -= stretchBlend * .18
+      hands[1].rotation.z += stretchBlend * .18
       const breath = Math.sin(time * .9) * .012
       torso.position.y = 1.12 + breath
-      torso.rotation.x = -.1 + breath * .5
+      torso.rotation.x = -.1 + breath * .5 - stretchBlend * .12
+      torso.rotation.z = Math.sin(time * .8) * .035 * roamBlend
       hood.position.y = 2.1 + breath
       head.position.y = 2.15 + breath
-      head.rotation.y = Math.sin(time * .42) * .035
+      head.rotation.y = Math.sin(time * .42) * .035 + Math.sin(time * .9) * .36 * roamBlend
       head.rotation.x = Math.sin(time * .68) * .012
       hood.rotation.y = head.rotation.y * .45
-      character.rotation.y = Math.PI * smoothstep(progress / .76)
+      const autoTurn = mode === 'auto' ? smoothstep(progress / .52) : 0
+      const turnAmount = mode === 'wave' ? 1 : autoTurn
+      character.rotation.y = Math.PI * turnAmount + Math.sin(time * .72) * .3 * roamBlend
+      character.position.x = Math.sin(time * .72) * .045 * roamBlend
       particleField.position.y = Math.sin(time * .28) * .025
       greenLight.intensity = 3 + Math.sin(time * 1.2) * .22
       cyanLight.intensity = 1.25 + Math.sin(time * .75 + 1) * .1
@@ -399,12 +478,14 @@ export default function Workstation3D() {
         lastTextureUpdate = time
       }
     }
+    updateSceneRef.current = () => { updateScene(elapsed, scrollProgress); renderer.render(scene, camera) }
 
     const updateScrollProgress = () => {
       const sceneTop = mount.getBoundingClientRect().top + window.scrollY
       const turnStart = Math.max(0, sceneTop - window.innerHeight * .28)
       scrollProgress = clamp((window.scrollY - turnStart) / (window.innerHeight * .64))
-      const nextGreetingState = scrollProgress >= .72
+      scrollProgressRef.current = scrollProgress
+      const nextGreetingState = actionRef.current === 'wave' || (actionRef.current === 'auto' && scrollProgress >= .08)
       if (nextGreetingState !== greetingState) {
         greetingState = nextGreetingState
         setGreetingVisible(nextGreetingState)
@@ -462,6 +543,7 @@ export default function Workstation3D() {
       window.removeEventListener('scroll', updateScrollProgress)
       document.removeEventListener('visibilitychange', resume)
       motionPreference.removeEventListener?.('change', onMotionPreferenceChange)
+      updateSceneRef.current = null
       const disposedGeometries = new Set()
       const disposedMaterials = new Set()
       scene.traverse((object) => {

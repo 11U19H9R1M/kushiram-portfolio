@@ -25,7 +25,7 @@ export function Contact() {
   }
 
   return (
-    <section className="contact-section section-pad" id="contact" aria-labelledby="contact-heading">
+    <section className="contact-section section-pad" id="contact" aria-labelledby="contact-heading" data-scroll-signal data-signal-name="contact terminal">
       <div className="page-shell contact-layout">
         <Reveal className="contact-copy">
           <p className="section-eyebrow"><span>01</span> START A CONVERSATION</p>
